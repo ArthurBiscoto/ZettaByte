@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreteFlow | Inteligência Logística</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    <div class="mesh-gradient"></div>
+
+    <main class="container">
+        <header class="header">
+            <div class="logo">
+                <span>Precificadora</span>ZB
+            </div>
+            <button id="openParams" class="btn" style="width: auto; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Ajustes
+            </button>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Sidebar: Parâmetros Atuais (Display Only) -->
+            <aside class="sidebar-params">
+                <div class="card param-info-card">
+                    <div class="card-title">Valor do Diesel</div>
+                    <div class="card-value"><small>R$</small> <span id="infoDiesel">6,10</span></div>
+                </div>
+
+                <div class="card param-info-card">
+                    <div class="card-title">Média Consumo</div>
+                    <div class="card-value"><span id="infoConsumo">2,5</span> <small class="card-unit">KM/L</small></div>
+                </div>
+
+                <div class="card param-info-card">
+                    <div class="card-title">Margem Lucro</div>
+                    <div class="card-value"><span id="infoMargem">20</span> <small class="card-unit">%</small></div>
+                </div>
+            </aside>
+
+            <!-- Main: Form -->
+            <section class="form-container">
+                <div class="card">
+                    <h2 class="card-title" style="color: var(--text-primary); text-transform: none; font-size: 1.25rem;">Calculadora de Cotação</h2>
+                    <form id="freightForm">
+                        <div class="form-group">
+                            <label>Nome do Cliente</label>
+                            <input type="text" id="client" placeholder="Identifique a operação..." required>
+                        </div>
+                        <div class="form-group">
+                            <label>Distância da Rota (KM)</label>
+                            <input type="number" id="distance" placeholder="Ex: 450" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Despesas Adicionais (R$)</label>
+                            <input type="number" id="extraCosts" placeholder="Pedágios, taxas, etc.">
+                        </div>
+                        <button type="submit" class="btn">
+                            Gerar Orçamento ao Cliente
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Result: Breakdown -->
+            <aside class="result-container">
+                <div class="card result-card">
+                    <div class="result-header">
+                        <span class="label-sub" style="text-transform: uppercase; letter-spacing: 0.05em;">Sugerido para Contratação</span>
+                        <div class="price-main" id="totalFreight">R$ 0,00</div>
+                        <span class="label-sub" style="color: var(--accent-blue);">Validação Técnica Concluída</span>
+                    </div>
+
+                    <div class="breakdown-box">
+                        <div class="breakdown-item">
+                            <span class="label-sub">Combustível (Diesel)</span>
+                            <span class="val-sub" id="fuelCostDisplay">R$ 0,00</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="label-sub">Manutenção Preventiva</span>
+                            <span class="val-sub" id="maintCostDisplay">R$ 0,00</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="label-sub">Encargos & Impostos</span>
+                            <span class="val-sub" id="taxesCostDisplay">R$ 0,00</span>
+                        </div>
+                        
+                        <div class="profit-highlight">
+                            <span>Lucro de Operação</span>
+                            <span id="realProfitDisplay">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Modal: Settings -->
+    <div id="paramsModal" class="modal">
+        <div class="modal-inner">
+            <div class="card" style="height: auto;">
+                <button id="closeParams" class="close-btn">&times;</button>
+                <h2 class="card-title" style="color: var(--text-primary); text-transform: none; font-size: 1.25rem;">Variáveis Operacionais</h2>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Configure os custos fixos para precisão no markup.</p>
+                
+                <form id="paramsForm">
+                    <div class="params-grid">
+                        <div class="form-group">
+                            <label>Diesel (L/R$)</label>
+                            <input type="number" id="paramDiesel" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Méd. Consumo (KM/L)</label>
+                            <input type="number" id="paramConsumo" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Margem Lucro (%)</label>
+                            <input type="number" id="paramMargem" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Manutenção/KM</label>
+                            <input type="number" id="paramMaint" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Salário Base/Viagem</label>
+                            <input type="number" id="paramSalary" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Impostos (%)</label>
+                            <input type="number" id="paramTaxes" step="1">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn" style="margin-top: 1rem;">Salvar Configurações</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

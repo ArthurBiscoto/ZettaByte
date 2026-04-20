@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume Operacional - Control Tower Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#f8fafc] text-slate-700">
+
+    <aside id="sidebar" class="fixed left-0 top-0 h-screen w-60 bg-orange-dark text-white shadow-2xl z-30 sidebar-transition collapsed">
+        <div class="p-4 flex items-center justify-between border-b border-white/5 h-14">
+            <h1 class="font-black text-lg tracking-tighter logo-text text-orange-accent">PORTFÓLIO</h1>
+            <button onclick="toggleSidebar()" class="p-1.5 hover:bg-white/10 rounded-lg transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+        
+        <nav class="mt-4 px-3 space-y-1">
+            <a href="index.html" class="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-white/5 transition-all group">
+                <div class="p-1 rounded-lg bg-white/5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.828a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z" />
+                    </svg>
+                </div>
+                <span class="font-semibold text-xs tracking-wide">Torre de Controle</span>
+            </a>
+
+            <a href="vol_op.html" class="flex items-center space-x-3 p-2.5 rounded-xl bg-orange-accent text-white shadow-lg transition-all group">
+                <div class="p-1 rounded-lg bg-white/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <span class="font-semibold text-xs tracking-wide">Volume Operacional</span>
+            </a>
+            
+            <a href="sla.html" class="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-white/5 transition-all group">
+                <div class="p-1 rounded-lg bg-white/5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <span class="font-semibold text-xs tracking-wide">SLA</span>
+            </a>
+
+            <a href="performance.html" class="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-white/5 transition-all group">
+                <div class="p-1 rounded-lg bg-white/5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <span class="font-semibold text-xs tracking-wide">Performance</span>
+            </a>
+
+            <a href="listagem.html" class="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-white/5 transition-all group">
+                <div class="p-1 rounded-lg bg-white/5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                    </svg>
+                </div>
+                <span class="font-semibold text-xs tracking-wide">Listagem Geral</span>
+            </a>
+        </nav>
+    </aside>
+
+    <header id="top-header" class="ml-[4.5rem] bg-white/80 backdrop-blur-md h-14 border-b flex items-center justify-between px-6 content-transition sticky top-0 z-20">
+        <div class="flex items-center">
+            <span class="text-xs font-black text-orange-dark uppercase tracking-widest">Dashboard Portfolio</span>
+        </div>
+        <div class="flex flex-col items-center text-center">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-0.5">Módulo de Análise</span>
+            <h2 class="text-sm font-black text-orange-dark uppercase tracking-tight">Volume Operacional</h2>
+        </div>
+        <div class="flex items-center">
+            <div class="h-8 w-8 rounded-full bg-orange-soft flex items-center justify-center">
+                <i class="bi bi-person-fill text-orange-accent"></i>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="ml-[4.5rem] p-3 content-transition flex flex-col h-[calc(100vh-3.5rem)] overflow-hidden">
+        
+        <!-- Filters -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 mb-3 flex-shrink-0">
+            <button onclick="toggleFilters()" class="w-full px-4 py-2 flex items-center justify-between hover:bg-slate-50 transition-colors rounded-xl">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-orange-soft p-1.5 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-orange-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                    </div>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Parâmetros de Análise</span>
+                </div>
+                <svg id="filter-chevron" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-300 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            
+            <div id="filter-container" class="filter-content filter-open">
+                <div class="px-4 py-3 border-t border-slate-50 flex flex-wrap items-center gap-6">
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[9px] font-bold text-slate-400 uppercase ml-1">Mês Referência</label>
+                        <select name="mes" onchange="updatePageData()" class="text-xs font-semibold bg-slate-50 border-none rounded-lg py-1.5 pl-2 pr-8"></select>
+                    </div>
+                    
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[9px] font-bold text-slate-400 uppercase ml-1">Ano</label>
+                        <select name="ano" onchange="updatePageData()" class="text-xs font-semibold bg-slate-50 border-none rounded-lg py-1.5 pl-2 pr-8"></select>
+                    </div>
+                    
+                    <div class="flex gap-4">
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[9px] font-bold text-slate-400 uppercase ml-1">Data Inicial</label>
+                            <input type="date" name="inicio" onchange="updatePageData()" class="text-xs font-semibold bg-slate-50 border-none rounded-lg py-1.5 px-2">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[9px] font-bold text-slate-400 uppercase ml-1">Data Final</label>
+                            <input type="date" name="fim" onchange="updatePageData()" class="text-xs font-semibold bg-slate-50 border-none rounded-lg py-1.5 px-2">
+                        </div>
+                    </div>
+
+                    <div class="ml-auto flex items-center gap-3">
+                        <button onclick="location.reload()" class="text-[10px] font-bold text-slate-400 hover:text-orange-accent transition-colors uppercase">Resetar</button>
+                        <button onclick="updatePageData()" class="bg-orange-dark text-white px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase shadow-md active:scale-95">Filtrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="flex-grow min-h-0 overflow-y-auto custom-scrollbar">
+            <div class="flex flex-col space-y-3 h-full">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 flex-shrink-0">
+                    
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100 flex items-center space-x-4 hover:shadow-md transition-shadow">
+                        <div class="bg-slate-100 p-2.5 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Planejadas</h3>
+                            <p id="kpi-planejadas" class="text-xl font-black text-slate-700 mt-0.5">-</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100 flex items-center space-x-4 hover:shadow-md transition-shadow">
+                        <div class="bg-orange-soft p-2.5 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-orange-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Em Andamento</h3>
+                            <p id="kpi-andamento" class="text-xl font-black text-slate-700 mt-0.5">-</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100 flex items-center space-x-4 hover:shadow-md transition-shadow">
+                        <div class="bg-emerald-50 p-2.5 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Concluídas</h3>
+                            <p id="kpi-concluidas" class="text-xl font-black text-slate-700 mt-0.5">-</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100 flex items-center space-x-4 hover:shadow-md transition-shadow">
+                        <div class="bg-red-50 p-2.5 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sinistros</h3>
+                            <p class="text-xl font-black text-slate-700 mt-0.5">0</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-grow min-h-0 pb-1">
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 flex flex-col min-h-0 overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50/50 border-b flex items-center justify-between flex-shrink-0">
+                            <h2 class="font-black text-slate-500 uppercase text-[10px] tracking-widest">Resumo por Operação</h2>
+                            <span class="bg-orange-soft text-orange-accent text-[9px] px-2 py-0.5 rounded-full font-bold uppercase">Live</span>
+                        </div>
+                        <div class="flex-grow overflow-y-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-white text-slate-400 uppercase text-[9px] font-black sticky top-0 z-10">
+                                    <tr>
+                                        <th class="px-4 py-3 border-b border-slate-50">Operação</th>
+                                        <th class="px-4 py-3 text-center border-b border-slate-50">Prog.</th>
+                                        <th class="px-4 py-3 text-center border-b border-slate-50">Andam.</th>
+                                        <th class="px-4 py-3 text-center border-b border-slate-50">Concl.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-operacao" class="divide-y divide-slate-50">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 flex flex-col min-h-0 overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50/50 border-b flex items-center justify-between flex-shrink-0">
+                            <h2 class="font-black text-slate-500 uppercase text-[10px] tracking-widest">Resumo por Destino</h2>
+                            <div class="flex space-x-1">
+                                <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></div>
+                            </div>
+                        </div>
+                        <div class="flex-grow overflow-y-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-white text-slate-400 uppercase text-[9px] font-black sticky top-0 z-10">
+                                    <tr>
+                                        <th class="px-4 py-3 border-b border-slate-50">Destino</th>
+                                        <th class="px-4 py-3 text-center border-b border-slate-50">Prog.</th>
+                                        <th class="px-4 py-3 text-center border-b border-slate-50">Andam.</th>
+                                        <th class="px-4 py-3 text-center border-b border-slate-50">Concl.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-destino" class="divide-y divide-slate-50">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        function updatePageData() {
+            const mesVal = document.querySelector('select[name="mes"]').value;
+            const anoVal = document.querySelector('select[name="ano"]').value;
+            const mes = mesVal === 'all' ? 'all' : parseInt(mesVal);
+            const ano = anoVal === 'all' ? 'all' : parseInt(anoVal);
+
+            const filtered = window.performData.filter(d => {
+                if (!d.DATA_INICIO) return false;
+                const parts = d.DATA_INICIO.split('T')[0].split('-');
+                const dAno = parseInt(parts[0]);
+                const dMes = parseInt(parts[1]);
+                
+                const matchMes = (mes === 'all' || dMes === mes);
+                const matchAno = (ano === 'all' || dAno === ano);
+                return matchMes && matchAno;
+            });
+
+            // KPIs
+            const planejadas = filtered.filter(d => d.STATUS_VIAGEM === 'Planejada').length;
+            const andamento = filtered.filter(d => d.STATUS_VIAGEM === 'Viagem em Deslocamento' || d.STATUS_VIAGEM === 'Viagem em Descarga').length;
+            const concluidas = filtered.filter(d => d.STATUS_VIAGEM === 'Viagem Concluída').length;
+
+            document.getElementById('kpi-planejadas').textContent = planejadas;
+            document.getElementById('kpi-andamento').textContent = andamento;
+            document.getElementById('kpi-concluidas').textContent = concluidas;
+
+            // Table Operação
+            const ops = [...new Set(filtered.map(d => d.OPERACAO))].sort();
+            const tableOp = document.getElementById('table-operacao');
+            tableOp.innerHTML = '';
+            ops.forEach(op => {
+                const p = filtered.filter(d => d.OPERACAO === op && d.STATUS_VIAGEM === 'Planejada').length;
+                const a = filtered.filter(d => d.OPERACAO === op && d.STATUS_VIAGEM === 'Viagem em Deslocamento').length;
+                const c = filtered.filter(d => d.OPERACAO === op && d.STATUS_VIAGEM === 'Viagem Concluída').length;
+                
+                tableOp.innerHTML += `
+                    <tr class="hover:bg-orange-soft/30 transition-colors group">
+                        <td class="px-4 py-2.5 text-xs font-bold text-slate-600 group-hover:text-orange-accent transition-colors">${op}</td>
+                        <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-400">${p}</td>
+                        <td class="px-4 py-2.5 text-center text-xs font-bold text-slate-600">${a}</td>
+                        <td class="px-4 py-2.5 text-center text-xs font-bold text-slate-600">${c}</td>
+                    </tr>
+                `;
+            });
+
+            // Table Destino
+            const dests = [...new Set(filtered.map(d => d.DESTINO))];
+            const tableDest = document.getElementById('table-destino');
+            tableDest.innerHTML = '';
+            
+            const destData = dests.map(dest => ({
+                nome: dest,
+                p: filtered.filter(d => d.DESTINO === dest && d.STATUS_VIAGEM === 'Planejada').length,
+                a: filtered.filter(d => d.DESTINO === dest && d.STATUS_VIAGEM === 'Viagem em Deslocamento').length,
+                c: filtered.filter(d => d.DESTINO === dest && d.STATUS_VIAGEM === 'Viagem Concluída').length
+            })).sort((a, b) => b.c - a.c);
+
+            destData.forEach(item => {
+                tableDest.innerHTML += `
+                    <tr class="hover:bg-orange-soft/30 transition-colors group">
+                        <td class="px-4 py-2.5 text-xs font-bold text-slate-600 group-hover:text-orange-accent transition-colors truncate max-w-[150px]" title="${item.nome}">${item.nome}</td>
+                        <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-400">${item.p}</td>
+                        <td class="px-4 py-2.5 text-center text-xs font-bold text-slate-600">${item.a}</td>
+                        <td class="px-4 py-2.5 text-center text-xs font-bold text-slate-600">${item.c}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', updatePageData);
+    </script>
+</body>
+</html>

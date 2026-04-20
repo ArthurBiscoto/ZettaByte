@@ -1,0 +1,104 @@
+{
+  "rawData": [
+    {
+      "placa": "QVD1A23",
+      "car": "RSD4E12",
+      "mot_principal": "Paulo Mendes",
+      "grp_tracao": "Sul A",
+      "grp_carreta": "Frio 01",
+      "baseFrete": 14320.45,
+      "baseGastos": 6840.38,
+      "seed": 1
+    },
+    {
+      "placa": "QVD1B47",
+      "car": "RSD5K44",
+      "mot_principal": "Carlos Viana",
+      "grp_tracao": "Sul A",
+      "grp_carreta": "Seca 02",
+      "baseFrete": 12110.0,
+      "baseGastos": 5322.1,
+      "seed": 2
+    },
+    {
+      "placa": "QVD1C88",
+      "car": "RSD9M77",
+      "mot_principal": "Rafael Nunes",
+      "grp_tracao": "Norte C",
+      "grp_carreta": "Frio 03",
+      "baseFrete": 16670.9,
+      "baseGastos": 7101.02,
+      "seed": 3
+    },
+    {
+      "placa": "QVD2D19",
+      "car": "RSD3J11",
+      "mot_principal": "Juliano Prado",
+      "grp_tracao": "Leste B",
+      "grp_carreta": "Baú 09",
+      "baseFrete": 10990.37,
+      "baseGastos": 4880.14,
+      "seed": 4
+    },
+    {
+      "placa": "QVD2E56",
+      "car": "RSD8Q20",
+      "mot_principal": "Fernando Lira",
+      "grp_tracao": "Leste B",
+      "grp_carreta": "Seca 07",
+      "baseFrete": 9720.22,
+      "baseGastos": 6450.44,
+      "seed": 5
+    },
+    {
+      "placa": "QVD3F72",
+      "car": "RSD6N65",
+      "mot_principal": "Ricardo Alves",
+      "grp_tracao": "Norte C",
+      "grp_carreta": "Frio 08",
+      "baseFrete": 18840.14,
+      "baseGastos": 7920.7,
+      "seed": 6
+    },
+    {
+      "placa": "QVD4G04",
+      "car": "RSD2P38",
+      "mot_principal": "Mateus Rocha",
+      "grp_tracao": "Oeste D",
+      "grp_carreta": "Baú 11",
+      "baseFrete": 11877.89,
+      "baseGastos": 5900.08,
+      "seed": 7
+    },
+    {
+      "placa": "QVD4H35",
+      "car": "RSD7T52",
+      "mot_principal": "Gilson Cardoso",
+      "grp_tracao": "Oeste D",
+      "grp_carreta": "Seca 12",
+      "baseFrete": 13300.0,
+      "baseGastos": 5633.25,
+      "seed": 8
+    },
+    {
+      "placa": "QVD5J90",
+      "car": "RSD1V03",
+      "mot_principal": "Bruno Teles",
+      "grp_tracao": "Centro E",
+      "grp_carreta": "Frio 15",
+      "baseFrete": 17545.73,
+      "baseGastos": 8012.99,
+      "seed": 9
+    },
+    {
+      "placa": "QVD6K21",
+      "car": "RSD0X91",
+      "mot_principal": "Anderson Mota",
+      "grp_tracao": "Centro E",
+      "grp_carreta": "Baú 14",
+      "baseFrete": 9604.35,
+      "baseGastos": 5019.8,
+      "seed": 10
+    }
+  ]
+}

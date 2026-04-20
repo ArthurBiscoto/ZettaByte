@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linha do Tempo | Cia Verde</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
+
+    <style>
+        :root { --sidebar-width: 260px; }
+
+        .sidebar {
+            background-color: #1a252f;
+            transition: transform 0.3s ease;
+            width: var(--sidebar-width);
+            position: fixed;
+            top: 0; left: 0; height: 100vh;
+            z-index: 100;
+            transform: translateX(-100%);
+        }
+        .sidebar.active { transform: translateX(0); }
+
+        .top-bar {
+            background: white; height: 60px; display: flex; align-items: center;
+            padding: 0 20px; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 40;
+        }
+
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 90;
+        }
+        .sidebar-overlay.active { display: block; }
+
+        .nav-item-active {
+            background-color: rgba(59, 130, 246, 0.15) !important;
+            border-right: 4px solid #3b82f6 !important;
+            color: #60a5fa !important;
+            font-weight: bold !important;
+        }
+        .nav-item-active i { color: #60a5fa !important; }
+
+        .tippy-box[data-theme~='ciaverde'] {
+            background-color: #fff; color: #1a202c;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1); border: 1px solid #e2e8f0;
+            border-radius: 8px; padding: 10px;
+        }
+
+        .timeline-line::before { content: ''; position: absolute; left: 20px; top: 0; bottom: 0; width: 2px; background: #e5e7eb; }
+        .accordion-content { display: none; }
+        .active .accordion-content { display: block; }
+        .rotate-icon { transition: transform 0.3s; }
+        .active .rotate-icon { transform: rotate(180deg); }
+
+        .ts-wrapper.multi .ts-control { max-height: 35px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 8px !important; }
+        .ts-control { border-radius: 0.4rem !important; min-height: 35px !important; font-size: 11px !important; }
+        .ts-dropdown { z-index: 9999 !important; }
+
+        #filterFormContainer, #resumoContainer { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
+        .hidden-section { max-height: 0 !important; opacity: 0 !important; margin: 0 !important; padding: 0 !important; }
+
+        .card-resumo {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 200px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .card-resumo .label { font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; margin-bottom: 2px; }
+        .card-resumo .valor { font-size: 1.25rem; font-weight: 900; color: #1f2937; }
+        .card-resumo.destaque .valor { color: #2563eb; }
+
+        .heatmap-col { display: flex; flex-direction: column; flex: 1; height: 56px; }
+        .heatmap-status { height: 32px; width: 100%; position: relative; display: flex; align-items: center; justify-content: center; }
+        .heatmap-km { height: 24px; width: 100%; display: flex; align-items: center; justify-content: center; background: white; border-top: 1px solid #f3f4f6; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans flex flex-col h-screen overflow-hidden">
+    <div id="overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <aside id="sidebar" class="sidebar text-white flex flex-col shadow-2xl">
+        <div class="p-6 flex items-center justify-between border-b border-gray-700">
+            <span class="text-lg font-black tracking-tighter italic text-emerald-500">CIA VERDE</span>
+            <button onclick="toggleSidebar()" class="text-gray-400 hover:text-white text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <nav class="mt-4 flex-1">
+            <a href="#" class="flex items-center px-6 py-4 hover:bg-gray-800 transition-colors text-gray-400">
+                <i class="fas fa-chart-pie mr-3 w-5"></i> Dashboard
+            </a>
+            <a href="#" class="flex items-center px-6 py-4 hover:bg-gray-800 transition-colors text-gray-400 nav-item-active">
+                <i class="fas fa-history mr-3 w-5"></i> Linha do Tempo
+            </a>
+        </nav>
+
+        <div class="p-6 border-t border-gray-700 text-center">
+            <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">v2.0.26 - Operacional</span>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <header class="top-bar flex items-center gap-4">
+            <button onclick="toggleSidebar()" class="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-lg text-gray-600 transition-colors">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+            <div class="h-6 w-px bg-gray-200 mx-1"></div>
+            <span class="text-sm font-bold text-gray-500 uppercase tracking-widest">Linha do Tempo</span>
+        </header>
+
+        <main class="flex-1 overflow-hidden flex flex-col">
+            <div class="bg-white px-8 py-3 border-b shadow-sm z-20 relative">
+                <div class="absolute right-4 top-2 flex gap-3 z-30">
+                    <button onclick="toggleSection('filterFormContainer', 'filterToggleIcon')" class="text-gray-400 hover:text-blue-600 transition-all flex items-center gap-1" title="Filtros">
+                        <span class="text-[9px] font-bold uppercase">Filtros</span>
+                        <i id="filterToggleIcon" class="fas fa-chevron-up text-xs"></i>
+                    </button>
+                    <button onclick="toggleSection('resumoContainer', 'resumoToggleIcon')" class="text-gray-400 hover:text-blue-600 transition-all flex items-center gap-1" title="Resumo">
+                        <span class="text-[9px] font-bold uppercase">Resumo</span>
+                        <i id="resumoToggleIcon" class="fas fa-chevron-up text-xs"></i>
+                    </button>
+                </div>
+
+                <div id="filterFormContainer">
+                    <form id="formFiltros" class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-8 gap-3 items-end pr-16 mb-4">
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Período</label>
+                            <div class="flex gap-1">
+                                <select id="mes" class="border rounded px-1 h-[35px] text-[11px] outline-none w-full font-bold">
+                                    <option value="1">Jan</option>
+                                    <option value="2">Fev</option>
+                                    <option value="3" selected>Mar</option>
+                                    <option value="4">Abr</option>
+                                    <option value="5">Mai</option>
+                                    <option value="6">Jun</option>
+                                    <option value="7">Jul</option>
+                                    <option value="8">Ago</option>
+                                    <option value="9">Set</option>
+                                    <option value="10">Out</option>
+                                    <option value="11">Nov</option>
+                                    <option value="12">Dez</option>
+                                </select>
+                                <select id="ano" class="border rounded px-1 h-[35px] text-[11px] outline-none w-full font-bold">
+                                    <option value="2024">2024</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2026" selected>2026</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Ordenar por</label>
+                            <select id="ordem" class="border rounded px-2 h-[35px] text-[11px] outline-none font-bold text-blue-600 w-full">
+                                <option value="placa_asc" selected>Placa (A-Z)</option>
+                                <option value="ganho_desc">Ganhos (Maior)</option>
+                                <option value="ganho_asc">Ganhos (Menor)</option>
+                                <option value="gasto_desc">Gastos (Maior)</option>
+                                <option value="gasto_asc">Gastos (Menor)</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-col gap-1"><label class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Grupo Tração</label><select id="grupos_tracao" multiple class="tom-select" placeholder="..."></select></div>
+                        <div class="flex flex-col gap-1"><label class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Grupo Carreta</label><select id="grupos_carreta" multiple class="tom-select" placeholder="..."></select></div>
+                        <div class="flex flex-col gap-1"><label class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Placa Tração</label><select id="placas_tracao" multiple class="tom-select" placeholder="..."></select></div>
+                        <div class="flex flex-col gap-1"><label class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Placa Carreta</label><select id="placas_carreta" multiple class="tom-select" placeholder="..."></select></div>
+                        <div class="flex flex-col gap-1"><label class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Motorista</label><select id="motoristas" multiple class="tom-select" placeholder="..."></select></div>
+
+                        <div class="flex gap-1 h-[35px]">
+                            <button type="submit" class="bg-blue-600 text-white px-2 rounded text-[10px] font-black uppercase flex-1 hover:bg-blue-700">Filtrar</button>
+                            <button id="btnLimpar" type="button" class="bg-gray-100 text-gray-500 px-2 rounded text-[10px] font-black uppercase flex-1 flex items-center justify-center hover:bg-gray-200">Limpar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mt-2 flex items-center justify-between border-t border-gray-100 py-2">
+                    <div class="flex items-center gap-4">
+                        <span class="text-[9px] font-bold text-gray-400 uppercase">Legenda:</span>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-blue-500"></div><span class="text-[9px] font-bold text-gray-600">Viagem</span></div>
+                            <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-emerald-500"></div><span class="text-[9px] font-bold text-gray-600">Carga</span></div>
+                            <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-orange-500"></div><span class="text-[9px] font-bold text-gray-600">Descarga</span></div>
+                            <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-red-500"></div><span class="text-[9px] font-bold text-gray-600">Manutenção</span></div>
+                            <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-gray-400"></div><span class="text-[9px] font-bold text-gray-600">Vazio</span></div>
+                        </div>
+                    </div>
+                    <div id="filterSummary" class="hidden text-[9px] font-bold text-blue-500 uppercase italic"><i class="fas fa-filter mr-1"></i> Filtros Ativos</div>
+                </div>
+
+                <div id="resumoContainer" class="mt-2 flex justify-center gap-8 pt-4 border-t border-gray-100">
+                    <div class="card-resumo"><span class="label">Total Placas</span><span id="resumoPlacas" class="valor">0</span></div>
+                    <div class="card-resumo destaque"><span class="label">Faturamento Total</span><span id="resumoFaturamento" class="valor">R$ 0.00</span></div>
+                    <div class="card-resumo"><span class="label">KM Total Rodado</span><span id="resumoKm" class="valor">0 KM</span></div>
+                </div>
+            </div>
+
+            <div id="timelineContainer" class="flex-1 overflow-y-auto p-6 space-y-4 pb-24"></div>
+
+            <div class="sticky bottom-0 bg-white border-t border-gray-200 p-2 shadow-inner z-40">
+                <div class="flex justify-between items-center px-4">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase">Página <span id="currentPage" class="text-blue-600">1</span> de <span id="totalPages">1</span></span>
+                    <div class="flex gap-2">
+                        <button id="btnPrev" class="px-3 py-1 bg-gray-100 text-[10px] font-black uppercase rounded transition-all">Anterior</button>
+                        <button id="btnNext" class="px-3 py-1 bg-blue-600 text-white text-[10px] font-black uppercase rounded shadow-sm transition-all">Próxima</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const DIAS_MES = Array.from({ length: 31 }, (_, i) => i + 1);
+        const ITENS_POR_PAGINA = 10;
+        let currentPage = 1;
+        let tippyInstances = [];
+        let tomSelectInstances = [];
+
+        let rawData = [];
+
+        const statusOrder = ["viagem", "carga", "descarga", "manutenção", "vazio"];
+        const colorClass = { viagem: "bg-blue-500", manutenção: "bg-red-500", carga: "bg-emerald-500", descarga: "bg-orange-500", vazio: "bg-gray-400" };
+        const statusLabel = { viagem: "Viagem", manutenção: "Manutenção", carga: "Carga", descarga: "Descarga", vazio: "Vazio" };
+        const gradientColor = { viagem: "#3b82f6", manutenção: "#ef4444", carga: "#10b981", descarga: "#f97316", vazio: "#9ca3af" };
+
+        function fmtMoney(v) { return Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function fmtInt(v) { return Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 }); }
+        function hash(seed, day, extra) { return ((seed * 97 + day * 29 + extra * 13) % 997) / 997; }
+        function getMultiValues(id) { return Array.from(document.getElementById(id).selectedOptions).map(o => o.value); }
+
+        function buildVehicleData(base) {
+            const km_dia = {};
+            const status_dia = {};
+            const detalhes_dia = {};
+            const gradientes = {};
+            const eventos = [];
+            const ganhos_det = [];
+            const gastos_det = [];
+            const clientes = ["AgroForte", "Minas Log", "Rota Sul", "Granel Prime", "Atlas Cargas", "Vale Verde", "Nova Estrada", "Trans Serra"];
+            const cidades = ["Curitiba", "Maringá", "Joinville", "Cascavel", "Londrina", "Blumenau", "Chapecó", "Ponta Grossa", "Itajaí", "Guarapuava"];
+            const primaryByDay = {};
+            const maxRunByStatus = { carga: 3, descarga: 3, manutenção: 3, viagem: 5, vazio: 5 };
+            const complexityByDay = {};
+
+            function weightedPrimary(roll) {
+                if (roll < 0.20) return "carga";
+                if (roll < 0.42) return "descarga";
+                if (roll < 0.54) return "vazio";
+                if (roll < 0.64) return "manutenção";
+                return "viagem";
+            }
+
+            function deterministicShuffle(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(hash(base.seed, i + 1, 90) * (i + 1));
+                    const tmp = copy[i];
+                    copy[i] = copy[j];
+                    copy[j] = tmp;
+                }
+                return copy;
+            }
+
+            const daysShuffled = deterministicShuffle(DIAS_MES);
+            const maxDays4 = 6;
+            const maxDays3 = 6;
+            const maxDays2 = 10;
+            const targetDays4 = 3 + Math.floor(hash(base.seed, 1, 91) * 4); // 3..6
+            const targetDays3 = 4 + Math.floor(hash(base.seed, 2, 92) * 3); // 4..6
+            const targetDays2 = 7 + Math.floor(hash(base.seed, 3, 93) * 4); // 7..10
+            let idxDay = 0;
+            for (let i = 0; i < Math.min(targetDays4, maxDays4); i++, idxDay++) complexityByDay[daysShuffled[idxDay]] = 4;
+            for (let i = 0; i < Math.min(targetDays3, maxDays3); i++, idxDay++) complexityByDay[daysShuffled[idxDay]] = 3;
+            for (let i = 0; i < Math.min(targetDays2, maxDays2); i++, idxDay++) complexityByDay[daysShuffled[idxDay]] = 2;
+
+            let lastPrimary = "";
+            let runLen = 0;
+            let pendingDescarga = false;      // ficou carregado e ainda não descarregou
+            let hasTripAfterCarga = false;    // precisa de viagem antes da descarga
+            let needVazioBeforeCarga = false; // após descarga, deve passar por vazio antes de nova carga
+            let diasDesdeCarga = 0;
+            let maintenancePrimaryCount = 0;
+            let cargaPrimaryCount = 0;
+            let descargaPrimaryCount = 0;
+
+            const MAX_MANUT_DIAS_MES = 5;
+            const MAX_MANUT_COMPARTILHADA = 2;
+            const MAX_CARGA_MES = 4;
+            const MAX_DESCARGA_MES = 4;
+            const FAT_MIN = 10223.77;
+            const FAT_MAX = 13133.23;
+            const MAX_KM_MES = 10000;
+            const faturamentoCargaPorDia = {};
+            const kmByDayRaw = {};
+
+            function choosePrimaryByState(dia) {
+                const roll = hash(base.seed, dia, 120);
+
+                // Regras obrigatórias de fluxo operacional.
+                if (pendingDescarga && !hasTripAfterCarga) return "viagem";
+                if (!pendingDescarga && needVazioBeforeCarga) {
+                    if (roll < 0.65) return "vazio";
+                    if (roll < 0.88) return "manutenção";
+                    return "viagem";
+                }
+
+                // Força descarga para não "prender" carga por muito tempo.
+                if (pendingDescarga && hasTripAfterCarga && diasDesdeCarga >= 4 && descargaPrimaryCount < MAX_DESCARGA_MES) return "descarga";
+
+                if (pendingDescarga) {
+                    if (roll < 0.35 && descargaPrimaryCount < MAX_DESCARGA_MES) return "descarga";
+                    if (roll < 0.58) return "manutenção";
+                    return "viagem";
+                }
+
+                // Quando livre para carregar (sem pendência e sem obrigação de vazio).
+                if (roll < 0.30 && cargaPrimaryCount < MAX_CARGA_MES) return "carga";
+                if (roll < 0.54) return "viagem";
+                if (roll < 0.76) return "vazio";
+                return "manutenção";
+            }
+
+            function pickAlternative(primary, dia) {
+                const candidates = ["viagem", "carga", "descarga", "manutenção", "vazio"].filter(s => s !== primary);
+                return candidates.sort((a, b) =>
+                    hash(base.seed, dia, 130 + statusOrder.indexOf(a)) - hash(base.seed, dia, 130 + statusOrder.indexOf(b))
+                )[0];
+            }
+
+            for (const dia of DIAS_MES) {
+                let candidate = choosePrimaryByState(dia);
+
+                // Validações finais de fluxo.
+                if (candidate === "carga" && (pendingDescarga || needVazioBeforeCarga)) candidate = "viagem";
+                if (candidate === "descarga" && (!pendingDescarga || !hasTripAfterCarga)) candidate = "viagem";
+                if (candidate === "manutenção" && maintenancePrimaryCount >= MAX_MANUT_DIAS_MES) candidate = "viagem";
+                if (candidate === "carga" && cargaPrimaryCount >= MAX_CARGA_MES) candidate = "viagem";
+                if (candidate === "descarga" && descargaPrimaryCount >= MAX_DESCARGA_MES) candidate = "viagem";
+
+                const maxRun = maxRunByStatus[candidate];
+                if (candidate === lastPrimary && runLen >= maxRun) {
+                    candidate = pickAlternative(lastPrimary, dia);
+                    if (candidate === "carga" && (pendingDescarga || needVazioBeforeCarga)) candidate = "viagem";
+                    if (candidate === "descarga" && (!pendingDescarga || !hasTripAfterCarga)) candidate = "viagem";
+                    if (candidate === "manutenção" && maintenancePrimaryCount >= MAX_MANUT_DIAS_MES) candidate = "viagem";
+                    if (candidate === "carga" && cargaPrimaryCount >= MAX_CARGA_MES) candidate = "viagem";
+                    if (candidate === "descarga" && descargaPrimaryCount >= MAX_DESCARGA_MES) candidate = "viagem";
+                }
+
+                primaryByDay[dia] = candidate;
+                if (candidate === lastPrimary) runLen += 1;
+                else runLen = 1;
+                lastPrimary = candidate;
+                if (candidate === "manutenção") maintenancePrimaryCount += 1;
+                if (candidate === "carga") {
+                    cargaPrimaryCount += 1;
+                    const fat = FAT_MIN + hash(base.seed, dia, 160) * (FAT_MAX - FAT_MIN);
+                    faturamentoCargaPorDia[dia] = Number(fat.toFixed(2));
+                }
+                if (candidate === "descarga") descargaPrimaryCount += 1;
+
+                if (pendingDescarga) diasDesdeCarga += 1;
+
+                // Atualiza o estado para o próximo dia.
+                if (candidate === "carga") {
+                    pendingDescarga = true;
+                    hasTripAfterCarga = false;
+                    diasDesdeCarga = 0;
+                } else if (candidate === "viagem" && pendingDescarga) {
+                    hasTripAfterCarga = true;
+                } else if (candidate === "descarga" && pendingDescarga && hasTripAfterCarga) {
+                    pendingDescarga = false;
+                    hasTripAfterCarga = false;
+                    needVazioBeforeCarga = true;
+                    diasDesdeCarga = 0;
+                } else if (candidate === "vazio" && needVazioBeforeCarga) {
+                    needVazioBeforeCarga = false;
+                }
+            }
+
+            let km_total = 0;
+            let maintenanceDaysTotal = 0;
+            let maintenanceDaysShared = 0;
+            for (const dia of DIAS_MES) {
+                const r1 = hash(base.seed, dia, 1);
+                const r2 = hash(base.seed, dia, 2);
+                const r3 = hash(base.seed, dia, 3);
+                const r4 = hash(base.seed, dia, 4);
+                const r5 = hash(base.seed, dia, 5);
+                const r6 = hash(base.seed, dia, 6);
+                const primary = primaryByDay[dia] || "vazio";
+                const sts = [primary];
+                const targetComplexity = complexityByDay[dia] || 1;
+                const templates = {
+                    viagem: [
+                        ["viagem"],
+                        ["viagem", "manutenção"],
+                        ["viagem", "carga", "manutenção"],
+                        ["viagem", "carga", "descarga", "manutenção"]
+                    ],
+                    carga: [
+                        ["carga"],
+                        ["carga", "viagem"],
+                        ["carga", "viagem", "manutenção"],
+                        ["carga", "viagem", "descarga", "manutenção"]
+                    ],
+                    descarga: [
+                        ["descarga"],
+                        ["descarga", "manutenção"],
+                        ["viagem", "descarga", "manutenção"],
+                        ["carga", "viagem", "descarga", "manutenção"]
+                    ],
+                    vazio: [
+                        ["vazio"],
+                        ["vazio", "manutenção"],
+                        ["vazio", "viagem", "manutenção"],
+                        ["vazio", "carga", "viagem", "descarga"]
+                    ],
+                    manutenção: [
+                        ["manutenção"],
+                        ["manutenção", "viagem"],
+                        ["manutenção", "viagem", "descarga"],
+                        ["manutenção", "carga", "viagem", "descarga"]
+                    ]
+                };
+                const level = Math.max(1, Math.min(4, targetComplexity));
+                const chosen = templates[primary][level - 1] || [primary];
+                sts.length = 0;
+                chosen.forEach(s => {
+                    if (!sts.includes(s)) sts.push(s);
+                });
+                // Carga/descarga contam somente quando são status principal do dia.
+                if (primary !== "carga") {
+                    const idxCarga = sts.indexOf("carga");
+                    if (idxCarga >= 0) sts.splice(idxCarga, 1);
+                }
+                if (primary !== "descarga") {
+                    const idxDesc = sts.indexOf("descarga");
+                    if (idxDesc >= 0) sts.splice(idxDesc, 1);
+                }
+
+                // Limites de manutenção por mês: max 5 dias, sendo no máximo 2 compartilhados.
+                if (sts.includes("manutenção")) {
+                    if (maintenanceDaysTotal >= MAX_MANUT_DIAS_MES) {
+                        if (primary === "manutenção") {
+                            sts.length = 0;
+                            sts.push("viagem");
+                        } else {
+                            const idx = sts.indexOf("manutenção");
+                            if (idx >= 0) sts.splice(idx, 1);
+                        }
+                    } else if (sts.length > 1 && maintenanceDaysShared >= MAX_MANUT_COMPARTILHADA) {
+                        if (primary === "manutenção") {
+                            sts.length = 0;
+                            sts.push("manutenção");
+                        } else {
+                            const idx = sts.indexOf("manutenção");
+                            if (idx >= 0) sts.splice(idx, 1);
+                        }
+                    }
+                }
+                if (sts.includes("manutenção")) {
+                    maintenanceDaysTotal += 1;
+                    if (sts.length > 1) maintenanceDaysShared += 1;
+                }
+
+                let km = 0;
+                if (sts.length === 1 && sts[0] === "manutenção") km = 0;
+                else if (primary === "vazio") km = Math.round(70 + r6 * 220);
+                else if (primary === "carga") km = Math.round(110 + r2 * 300);
+                else if (primary === "descarga") km = Math.round(130 + r3 * 340);
+                else km = Math.round(220 + r2 * 420);
+                kmByDayRaw[dia] = km;
+                status_dia[dia] = sts;
+
+                const details = [];
+                if (sts.includes("carga")) {
+                    const valorCarga = faturamentoCargaPorDia[dia] || 0;
+                    details.push({ h: "07:30", st: "Carga", v: `R$ ${fmtMoney(valorCarga)}` });
+                }
+                if (sts.includes("viagem")) {
+                    details.push({ h: "10:45", st: "Viagem", v: "R$ 0.00" });
+                }
+                if (sts.includes("descarga")) {
+                    details.push({ h: "17:20", st: "Descarga", v: "R$ 0.00" });
+                }
+                if (sts.includes("manutenção")) {
+                    details.push({ h: "14:10", st: "Manutenção", v: "R$ 0.00" });
+                }
+                if (sts.includes("vazio")) {
+                    details.push({ h: "12:00", st: "Vazio", v: "R$ 0.00" });
+                }
+                detalhes_dia[dia] = details;
+
+                if (sts.length > 1) {
+                    const step = 100 / sts.length;
+                    gradientes[dia] = `linear-gradient(90deg, ${sts.map((s, idx) => `${gradientColor[s]} ${Math.round(idx * step)}% ${Math.round((idx + 1) * step)}%`).join(", ")})`;
+                }
+
+                if (hash(base.seed, dia, 8) > 0.45 || sts.includes("manutenção") || sts.includes("vazio")) {
+                    const ori = cidades[(dia + base.seed) % cidades.length];
+                    const dest = cidades[(dia + base.seed + 3) % cidades.length];
+                    const stPrincipal = statusLabel[primary];
+                    eventos.push({
+                        st: stPrincipal,
+                        g_t: base.grp_tracao,
+                        g_c: base.grp_carreta,
+                        ori: stPrincipal === "Manutenção" ? "" : ori,
+                        dest: stPrincipal === "Manutenção" ? "" : dest,
+                        cli: clientes[(dia + base.seed * 2) % clientes.length],
+                        rom: `RM-${base.seed}${String(dia).padStart(2, "0")}${(base.seed * dia) % 9}`,
+                        dt: `${String(dia).padStart(2, "0")}/03/2026 ${String(6 + (dia % 12)).padStart(2, "0")}:${String((dia * 7) % 60).padStart(2, "0")}`,
+                        km_dia: 0,
+                        v_f: "0.00"
+                    });
+                }
+            }
+
+            // Garante no máximo 10k KM por mês (mantendo manutenção pura em 0 KM).
+            const rawTotalKm = DIAS_MES.reduce((acc, dia) => acc + (kmByDayRaw[dia] || 0), 0);
+            const kmScale = rawTotalKm > MAX_KM_MES ? (MAX_KM_MES / rawTotalKm) : 1;
+            for (const dia of DIAS_MES) {
+                let kmFinal = Math.round((kmByDayRaw[dia] || 0) * kmScale);
+                if ((status_dia[dia] || []).length === 1 && status_dia[dia][0] === "manutenção") kmFinal = 0;
+                km_dia[dia] = kmFinal;
+                km_total += kmFinal;
+            }
+            if (km_total > MAX_KM_MES) {
+                for (let dia = DIAS_MES.length; dia >= 1 && km_total > MAX_KM_MES; dia--) {
+                    if (km_dia[dia] > 0) {
+                        km_dia[dia] -= 1;
+                        km_total -= 1;
+                    }
+                }
+            }
+
+            // Atualiza km/evento e faturamento apenas em carga.
+            const eventosPorDia = {};
+            eventos.forEach(ev => {
+                const diaEvento = Number(String(ev.dt).slice(0, 2));
+                eventosPorDia[diaEvento] = ev;
+            });
+            const cargaDias = Object.keys(faturamentoCargaPorDia).map(Number).sort((a, b) => a - b);
+            cargaDias.forEach(dia => {
+                const valor = faturamentoCargaPorDia[dia];
+                ganhos_det.push({
+                    data: `${String(dia).padStart(2, "0")}/03`,
+                    v: `R$ ${fmtMoney(valor)}`,
+                    ref: "Frete Carga",
+                    direcao: "Subindo"
+                });
+                const ev = eventosPorDia[dia];
+                if (ev) ev.v_f = valor.toFixed(2);
+            });
+            eventos.forEach(ev => {
+                const diaEvento = Number(String(ev.dt).slice(0, 2));
+                ev.km_dia = km_dia[diaEvento] || 0;
+            });
+
+            for (let i = 0; i < 7; i++) {
+                const dia = 1 + ((i * 5 + base.seed) % 29);
+                const valor = 260 + hash(base.seed, dia, i + 20) * (i % 2 ? 1600 : 820);
+                gastos_det.push({
+                    data: `${String(dia).padStart(2, "0")}/03`,
+                    v: `R$ ${fmtMoney(valor)}`,
+                    tipo: i % 2 === 0 ? "Abast." : "Oficina"
+                });
+            }
+
+            const totalFrete = ganhos_det.reduce((acc, g) => {
+                const num = Number(String(g.v).replace("R$ ", "").replaceAll(",", ""));
+                return acc + (Number.isNaN(num) ? 0 : num);
+            }, 0);
+            const totalGastos = gastos_det.reduce((acc, g) => {
+                const num = Number(String(g.v).replace("R$ ", "").replaceAll(",", ""));
+                return acc + (Number.isNaN(num) ? 0 : num);
+            }, 0);
+
+            return { ...base, km_total, status_dia, km_dia, detalhes_dia, gradientes, eventos, ganhos_det, gastos_det, frete: totalFrete, gastos: totalGastos };
+        }
+
+        let allData = [];
+        let filteredData = [];
+
+        function buildTooltipGanhos(items) {
+            return `<div class='w-64'><div class='text-[10px] font-bold border-b pb-1 mb-2 text-emerald-600 uppercase text-center font-black'>Ganhos</div><table class='w-full text-[10px]'>${items.map(i => `<tr><td>${i.data}</td><td class='font-bold'>${i.v}</td><td class='italic px-2'>${i.ref}</td><td class='text-emerald-500'>${i.direcao === "Subindo" ? "<i class='bi bi-arrow-up'></i>" : i.direcao === "Descendo" ? "<i class='bi bi-arrow-down'></i>" : ""}</td></tr>`).join("")}</table></div>`;
+        }
+
+        function buildTooltipGastos(items) {
+            return `<div class='w-56'><div class='text-[10px] font-bold border-b pb-1 mb-2 text-red-500 uppercase text-center font-black'>Gastos</div><table class='w-full text-[10px]'>${items.map(i => `<tr><td>${i.data}</td><td class='font-bold text-red-600'>${i.v}</td><td class='text-red-600 text-right'>${i.tipo === "Abast." ? "<i class='bi bi-fuel-pump'></i>" : "<i class='bi bi-tools'></i>"}</td></tr>`).join("")}</table></div>`;
+        }
+
+        function buildDayTooltip(dia, km, detalhes) {
+            return `<div class='w-72 text-center'><div class='text-[10px] font-bold border-b mb-1 pb-1'>DIA ${dia}</div><div class='text-[11px] font-black text-blue-600 mt-1'>${fmtInt(km)} KM</div><table class='w-full text-[10px] mt-2'>${detalhes.map(d => `<tr class='border-b'><td>${d.h}</td><td class='font-bold'>${d.st}</td><td class='text-right text-blue-600'>${d.v}</td></tr>`).join("")}</table></div>`;
+        }
+
+        function renderSummary(data) {
+            const totalPlacas = data.length;
+            const totalFaturamento = data.reduce((acc, d) => acc + d.frete, 0);
+            const totalKm = data.reduce((acc, d) => acc + d.km_total, 0);
+            document.getElementById("resumoPlacas").textContent = totalPlacas;
+            document.getElementById("resumoFaturamento").textContent = `R$ ${fmtMoney(totalFaturamento)}`;
+            document.getElementById("resumoKm").textContent = `${fmtInt(totalKm)} KM`;
+        }
+
+        function renderPagination(totalItems) {
+            const totalPages = Math.max(1, Math.ceil(totalItems / ITENS_POR_PAGINA));
+            if (currentPage > totalPages) currentPage = totalPages;
+            document.getElementById("currentPage").textContent = currentPage;
+            document.getElementById("totalPages").textContent = totalPages;
+            document.getElementById("btnPrev").style.display = currentPage > 1 ? "inline-flex" : "none";
+            document.getElementById("btnNext").style.display = currentPage < totalPages ? "inline-flex" : "none";
+            return totalPages;
+        }
+
+        function destroyTooltips() {
+            tippyInstances.forEach(inst => inst.destroy());
+            tippyInstances = [];
+        }
+
+        function initTooltips() {
+            tippyInstances = tippy("[data-tippy-content]", {
+                allowHTML: true, theme: "ciaverde", animation: "shift-away",
+                interactive: true, placement: "bottom", maxWidth: "none"
+            });
+        }
+
+        function getStatusBg(sts, grad) {
+            if (sts.length > 1) return `style="background: ${grad};"`;
+            if (sts.length === 1) return `class="absolute inset-0 z-0 ${colorClass[sts[0]]}"`;
+            return `class="absolute inset-0 z-0 bg-white opacity-40"`;
+        }
+
+        function renderCards(data) {
+            const totalPages = renderPagination(data.length);
+            const start = (currentPage - 1) * ITENS_POR_PAGINA;
+            const end = start + ITENS_POR_PAGINA;
+            const pageData = data.slice(start, end);
+            const container = document.getElementById("timelineContainer");
+            if (pageData.length === 0) {
+                container.innerHTML = `<div class="bg-white border rounded-lg p-8 text-center text-gray-400 font-bold uppercase text-sm">Nenhum registro encontrado para os filtros selecionados.</div>`;
+                destroyTooltips();
+                return;
+            }
+
+            container.innerHTML = pageData.map(info => `
+                <div class="placa-card bg-white rounded-lg shadow-sm border border-gray-200">
+                    <div class="w-full p-4 transition-colors">
+                        <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+                            <div onclick="toggleTimeline(this)" class="flex flex-wrap items-center gap-3 cursor-pointer">
+                                <div class="flex flex-col"><span class="text-[8px] font-bold text-gray-400 uppercase tracking-tighter">Tração</span><span class="bg-blue-600 text-white px-3 py-1 rounded font-mono font-bold text-lg shadow-sm">${info.placa}</span></div>
+                                <div class="flex flex-col"><span class="text-[8px] font-bold text-gray-400 uppercase tracking-tighter">Carreta</span><span class="bg-gray-100 text-gray-800 border border-gray-300 px-3 py-1 rounded font-mono font-bold text-lg">${info.car}</span></div>
+                                <div class="h-8 w-px bg-gray-200 mx-1"></div>
+                                <div class="flex flex-col">
+                                    <span class="text-[8px] font-bold text-gray-400 uppercase tracking-tighter">Motorista Principal</span>
+                                    <span class="text-xs font-bold text-gray-700">${info.mot_principal}</span>
+                                    <span class="text-[9px] text-gray-400 font-medium">Últ. Grupo: ${info.grp_tracao || "---"} / ${info.grp_carreta || "---"}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6 bg-gray-50 p-3 rounded-lg border">
+                                <div class="text-right">
+                                    <p class="text-[8px] font-bold text-gray-400 uppercase">Km Mensal</p>
+                                    <p class="text-xs font-black text-blue-600">${fmtInt(info.km_total)} KM</p>
+                                </div>
+                                <div class="h-6 w-px bg-gray-200"></div>
+                                <div class="text-right cursor-help border-b border-dotted" data-tippy-content="${buildTooltipGanhos(info.ganhos_det).replaceAll(`"`, "&quot;")}">
+                                    <p class="text-[8px] font-bold text-gray-400 uppercase">Ganhos</p>
+                                    <p class="text-xs font-bold text-emerald-600">R$ ${fmtMoney(info.frete)}</p>
+                                </div>
+                                <div class="text-right cursor-help border-b border-dotted" data-tippy-content="${buildTooltipGastos(info.gastos_det).replaceAll(`"`, "&quot;")}">
+                                    <p class="text-[8px] font-bold text-gray-400 uppercase">Gastos</p>
+                                    <p class="text-xs font-bold text-red-500">R$ ${fmtMoney(info.gastos)}</p>
+                                </div>
+                                <div class="h-6 w-px bg-gray-200"></div>
+                                <div class="text-right">
+                                    <p class="text-[8px] font-bold text-gray-400 uppercase">Resultado</p>
+                                    <p class="text-base font-black ${(info.frete - info.gastos) >= 0 ? "text-blue-600" : "text-red-700"}">R$ ${fmtMoney(info.frete - info.gastos)}</p>
+                                </div>
+                                <i onclick="toggleTimeline(this)" class="fas fa-chevron-down text-gray-300 rotate-icon ml-2 cursor-pointer transition-all"></i>
+                            </div>
+                        </div>
+                        <div class="flex w-full gap-px bg-gray-100 rounded overflow-hidden border shadow-inner">
+                            ${DIAS_MES.map(dia => {
+                                const sts = info.status_dia[dia] || [];
+                                const km = info.km_dia[dia] || 0;
+                                const bgHtml = sts.length > 1 ? `<div class="absolute inset-0 z-0" style="background: ${info.gradientes[dia]};"></div>` : `<div ${getStatusBg(sts, info.gradientes[dia])}></div>`;
+                                return `<div class="heatmap-col cursor-help" data-tippy-content="${buildDayTooltip(dia, km, info.detalhes_dia[dia] || []).replaceAll(`"`, "&quot;")}">
+                                    <div class="heatmap-status relative flex items-center justify-center">
+                                        ${bgHtml}
+                                        <span class="z-10 text-[11px] font-black ${sts.length ? "text-white" : "text-gray-400"}">${String(dia).padStart(2, "0")}</span>
+                                    </div>
+                                    <div class="heatmap-km flex items-center justify-center"><span class="text-[9px] font-black text-gray-600">${fmtInt(km)}</span></div>
+                                </div>`;
+                            }).join("")}
+                        </div>
+                    </div>
+                    <div class="accordion-content bg-gray-50 border-t p-6 space-y-6 relative timeline-line">
+                        ${info.eventos.map(ev => `
+                            <div class="relative pl-10">
+                                <div class="absolute left-[-2px] mt-1.5 w-4 h-4 rounded-full border-2 border-white z-10 ${ev.st.includes("Viagem") ? "bg-blue-500" : ev.st.includes("Manutenção") ? "bg-red-500" : ev.st.includes("Carga") ? "bg-emerald-500" : ev.st.includes("Descarga") ? "bg-orange-500" : "bg-gray-400"}"></div>
+                                <div class="bg-white p-4 rounded shadow-sm border">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-1">
+                                                <span class="text-[9px] font-black uppercase opacity-70">${ev.st}</span>
+                                                <span class="text-[8px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded border border-blue-100 font-bold uppercase">T: ${ev.g_t}</span>
+                                                <span class="text-[8px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded border border-gray-200 font-bold uppercase">C: ${ev.g_c}</span>
+                                            </div>
+                                            <h3 class="font-bold text-gray-800 text-sm">${ev.ori ? `${ev.ori} → ${ev.dest}` : ev.st}</h3>
+                                            <p class="text-[11px] text-gray-500">Cliente: ${ev.cli} | Rom.: ${ev.rom}</p>
+                                        </div>
+                                        <div class="text-right ml-4 flex flex-col items-end">
+                                            <span class="text-xs font-bold text-gray-700 block">${ev.dt}</span>
+                                            <span class="text-[14px] font-black text-blue-600 mt-2">${fmtInt(ev.km_dia)} KM</span>
+                                            ${ev.v_f !== "0.00" ? `<span class="text-xs text-blue-600 font-bold block mt-1">R$ ${ev.v_f}</span>` : ""}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `).join("");
+
+            destroyTooltips();
+            initTooltips();
+            renderPagination(data.length || totalPages);
+        }
+
+        function sortData(data) {
+            const ordem = document.getElementById("ordem").value;
+            const sorted = [...data];
+            if (ordem === "placa_asc") sorted.sort((a, b) => a.placa.localeCompare(b.placa));
+            if (ordem === "ganho_desc") sorted.sort((a, b) => b.frete - a.frete);
+            if (ordem === "ganho_asc") sorted.sort((a, b) => a.frete - b.frete);
+            if (ordem === "gasto_desc") sorted.sort((a, b) => b.gastos - a.gastos);
+            if (ordem === "gasto_asc") sorted.sort((a, b) => a.gastos - b.gastos);
+            return sorted;
+        }
+
+        function applyFilters(resetPage = true) {
+            const mes = Number(document.getElementById("mes").value);
+            const ano = Number(document.getElementById("ano").value);
+            const gtr = getMultiValues("grupos_tracao");
+            const gca = getMultiValues("grupos_carreta");
+            const ptr = getMultiValues("placas_tracao");
+            const pca = getMultiValues("placas_carreta");
+            const mot = getMultiValues("motoristas");
+
+            filteredData = allData.filter(item => {
+                if (mes !== 3 || ano !== 2026) return false;
+                if (gtr.length && !gtr.includes(item.grp_tracao)) return false;
+                if (gca.length && !gca.includes(item.grp_carreta)) return false;
+                if (ptr.length && !ptr.includes(item.placa)) return false;
+                if (pca.length && !pca.includes(item.car)) return false;
+                if (mot.length && !mot.includes(item.mot_principal)) return false;
+                return true;
+            });
+
+            filteredData = sortData(filteredData);
+            if (resetPage) currentPage = 1;
+            document.getElementById("filterSummary").classList.toggle("hidden", !(gtr.length || gca.length || ptr.length || pca.length || mot.length || mes !== 3 || ano !== 2026));
+            renderSummary(filteredData);
+            renderCards(filteredData);
+        }
+
+        function fillSelect(id, values) {
+            const select = document.getElementById(id);
+            select.innerHTML = values.map(v => `<option value="${v}">${v}</option>`).join("");
+        }
+
+        function initSelects() {
+            fillSelect("grupos_tracao", [...new Set(allData.map(d => d.grp_tracao))].sort());
+            fillSelect("grupos_carreta", [...new Set(allData.map(d => d.grp_carreta))].sort());
+            fillSelect("placas_tracao", [...new Set(allData.map(d => d.placa))].sort());
+            fillSelect("placas_carreta", [...new Set(allData.map(d => d.car))].sort());
+            fillSelect("motoristas", [...new Set(allData.map(d => d.mot_principal))].sort());
+
+            document.querySelectorAll(".tom-select").forEach(el => {
+                tomSelectInstances.push(new TomSelect(el, { plugins: ["remove_button"], maxOptions: null, allowEmptyOption: true, dropdownParent: "body" }));
+            });
+        }
+
+        function clearFilters() {
+            document.getElementById("mes").value = "3";
+            document.getElementById("ano").value = "2026";
+            document.getElementById("ordem").value = "placa_asc";
+            tomSelectInstances.forEach(inst => inst.clear(true));
+            applyFilters(true);
+        }
+
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+            document.getElementById("overlay").classList.toggle("active");
+        }
+
+        function toggleTimeline(el) {
+            el.closest(".placa-card").classList.toggle("active");
+        }
+
+        function toggleSection(containerId, iconId) {
+            const container = document.getElementById(containerId);
+            const icon = document.getElementById(iconId);
+            container.classList.toggle("hidden-section");
+            if (container.classList.contains("hidden-section")) {
+                icon.classList.replace("fa-chevron-up", "fa-chevron-down");
+                if (containerId === "filterFormContainer") document.getElementById("filterSummary").classList.remove("hidden");
+            } else {
+                icon.classList.replace("fa-chevron-down", "fa-chevron-up");
+                if (containerId === "filterFormContainer") document.getElementById("filterSummary").classList.add("hidden");
+            }
+        }
+
+        document.getElementById("formFiltros").addEventListener("submit", function(ev) {
+            ev.preventDefault();
+            applyFilters(true);
+        });
+        document.getElementById("btnLimpar").addEventListener("click", clearFilters);
+        document.getElementById("btnPrev").addEventListener("click", function() {
+            if (currentPage > 1) {
+                currentPage -= 1;
+                renderCards(filteredData);
+            }
+        });
+        document.getElementById("btnNext").addEventListener("click", function() {
+            const totalPages = Math.max(1, Math.ceil(filteredData.length / ITENS_POR_PAGINA));
+            if (currentPage < totalPages) {
+                currentPage += 1;
+                renderCards(filteredData);
+            }
+        });
+        document.getElementById("ordem").addEventListener("change", function() { applyFilters(true); });
+        document.getElementById("mes").addEventListener("change", function() { applyFilters(true); });
+        document.getElementById("ano").addEventListener("change", function() { applyFilters(true); });
+
+        async function loadDataFromJson() {
+            try {
+                const response = await fetch("./linha_tempo_data.json", { cache: "no-store" });
+                if (!response.ok) throw new Error(`Falha ao carregar JSON: ${response.status}`);
+                const payload = await response.json();
+                if (!payload || !Array.isArray(payload.rawData)) throw new Error("JSON inválido: esperado campo rawData[]");
+                rawData = payload.rawData;
+            } catch (err) {
+                console.error("Erro ao carregar linha_tempo_data.json", err);
+                alert("Não foi possível carregar linha_tempo_data.json. Confira se o arquivo existe na pasta Copy.");
+                rawData = [];
+            }
+
+            allData = rawData.map(buildVehicleData);
+            filteredData = [...allData];
+            initSelects();
+            applyFilters(true);
+        }
+
+        loadDataFromJson();
+    </script>
+</body>
+</html>

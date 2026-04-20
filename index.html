@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZettaByte - Transformamos Dados em Decisões</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script defer src="script.js"></script>
+</head>
+<body>
+
+    <!-- Navegação -->
+    <nav class="navbar">
+        <div class="logo-container">
+            <img src="logozb.png" alt="ZettaByte Logo" class="brand-logo">
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#servicos">O que fazemos</a></li>
+            <li><a href="#projetos">Portfolio</a></li>
+            <li><a href="#contato" class="btn-primary">Fale Conosco</a></li>
+        </ul>
+        <div class="hamburger">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="home" class="hero">
+        <div class="hero-content hidden">
+            <h1>Transformamos <br><span class="gradient-text">Dados em Decisões</span></h1>
+            <p>Especialistas em desenvolvimento de sistemas e consultoria de dados. Desbloqueie o potencial do seu negócio com inteligência e tecnologia.</p>
+            <div class="hero-buttons">
+                <a href="#servicos" class="btn-secondary">Nossas Soluções</a>
+                <a href="#contato" class="btn-primary">Iniciar Projeto</a>
+            </div>
+        </div>
+        <div class="hero-graphics hidden">
+            <canvas id="hero-canvas"></canvas>
+        </div>
+    </header>
+
+    <!-- Serviços -->
+    <section id="servicos" class="services-section">
+        <div class="section-header hidden">
+            <h2>Nossas Soluções</h2>
+            <p>Tecnologia sob medida para impulsionar seus resultados</p>
+        </div>
+        <div class="services-grid">
+            
+            <div class="service-card hidden delay-1">
+                <div class="icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                </div>
+                <h3>Desenvolvimento de Sistemas</h3>
+                <p>Criamos sistemas web e plataformas robustas para otimizar sua operação de ponta a ponta.</p>
+            </div>
+
+            <div class="service-card hidden delay-2">
+                <div class="icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                </div>
+                <h3>Dashboards Analíticos</h3>
+                <p>Visualizações interativas e intuitivas que transformam números complexos em insights claros.</p>
+            </div>
+
+            <div class="service-card hidden delay-3">
+                <div class="icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                </div>
+                <h3>Banco de Dados</h3>
+                <p>Estruturação, modelagem e otimização de bancos de dados para máxima performance e segurança.</p>
+            </div>
+
+            <div class="service-card hidden delay-4">
+                <div class="icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16" y1="3" x2="16" y2="21"></line><line x1="8" y1="3" x2="8" y2="21"></line><line x1="3" y1="8" x2="21" y2="8"></line><line x1="3" y1="16" x2="21" y2="16"></line></svg>
+                </div>
+                <h3>Automações de Processos</h3>
+                <p>Elimine tarefas repetitivas. Criamos fluxos inteligentes e robôs (RPA) para acelerar sua rotina.</p>
+            </div>
+
+            <div class="service-card hidden delay-1">
+                <div class="icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <h3>Consultoria de Dados</h3>
+                <p>Análise estratégica para organizar seus dados e extrair o máximo valor para o seu negócio.</p>
+            </div>
+
+            <div class="service-card hidden delay-2">
+                <div class="icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"></rect><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <h3>Terceirização (Outsourcing)</h3>
+                <p>Alocação de profissionais qualificados para acelerar o desenvolvimento dos seus sistemas.</p>
+            </div>
+
+            <div class="service-card hidden delay-3">
+                <div class="icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><path d="M12 6a6 6 0 1 0 6 6 6 6 0 0 0-6-6zm0 10a4 4 0 1 1 4-4 4 4 0 0 1-4 4z"/><circle cx="12" cy="12" r="2"/></svg>
+                </div>
+                <h3>Inteligência Artificial</h3>
+                <p>Implementação de modelos de IA e LLMs para automação cognitiva e insights preditivos.</p>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Projetos / Portfolio -->
+    <section id="projetos" class="projects-section">
+        <div class="section-header hidden">
+            <h2>Casos de Sucesso</h2>
+            <p>Alguns dos sistemas e ferramentas que desenvolvemos</p>
+        </div>
+        <div class="carousel-container hidden">
+            <div id="projetos-carousel" class="projects-carousel">
+                
+                <div class="carousel-inner">
+                    <!-- Slide 1 -->
+                    <div class="carousel-item active">
+                        <img src="CapaTorre.png" alt="Torre de Controle">
+                        <div class="carousel-caption">
+                            <h3>Torre de Controle</h3>
+                            <p>Serve para monitorar a frota em tempo real com alertas inteligentes e rastreamento avançado.</p>
+                            <a href="./Torre/index.html" target="_blank" class="btn-testar">Testar Sistema</a>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2 -->
+                    <div class="carousel-item">
+                        <img src="CapaGestao.png" alt="Gestão Logística">
+                        <div class="carousel-caption">
+                            <h3>Gestão Logística</h3>
+                            <p>Mostra o histórico da frota durante o mês, com visualização completa da cadeia de suprimentos.</p>
+                            <a href="./Gestao/linha_tempo.html" target="_blank" class="btn-testar">Testar Sistema</a>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3 -->
+                    <div class="carousel-item">
+                        <img src="CapaFrete.png" alt="Calculador de Fretes">
+                        <div class="carousel-caption">
+                            <h3>Calculador de Fretes</h3>
+                            <p>Serve para precificar o frete da sua empresa honestamente, com automação e precisão.</p>
+                            <a href="./Frete/index.html" target="_blank" class="btn-testar">Testar Sistema</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <button class="carousel-control-prev" aria-label="Anterior">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button class="carousel-control-next" aria-label="Próximo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+
+                <!-- Indicators -->
+                <div class="carousel-indicators">
+                    <button class="indicator active" data-slide="0"></button>
+                    <button class="indicator" data-slide="1"></button>
+                    <button class="indicator" data-slide="2"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- Seção de Contato -->
+    <section id="contato" class="contact-section">
+        <div class="contact-container hidden">
+            <div class="contact-info">
+                <h2>Vamos automatizar o futuro?</h2>
+                <p>Entre em contato e descubra como podemos levar seus dados e processos para o próximo nível.</p>
+                
+                <div class="info-items">
+                    <div class="info-item">
+                        <strong>Email</strong>
+                        <p>comercial@zettab.com.br</p>
+                    </div>
+                    <div class="info-item">
+                        <strong>Telefone</strong>
+                        <p>(41) 98432-1729</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="whatsapp-container">
+                <p>Prefere um contato mais direto? Clique no botão abaixo e fale conosco agora mesmo.</p>
+                <a href="https://wa.me/5541984321729" target="_blank" class="btn-whatsapp">
+                    <svg viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.7 17.8 69.4 27.2 106.2 27.2h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.1 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-5.5-2.8-23.2-8.5-44.2-27.1-16.4-14.6-27.4-32.7-30.6-38.2-3.2-5.6-.3-8.6 2.4-11.3 2.5-2.4 5.5-6.5 8.3-9.8 2.8-3.2 3.7-5.5 5.5-9.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 13.2 5.8 23.5 9.2 31.5 11.8 13.3 4.2 25.4 3.6 35 2.2 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+                    Falar com Especialista
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <span class="logo-text">Z<span class="highlight">B</span></span>
+                <span>ZettaByte</span>
+            </div>
+            <p>&copy; <script>document.write(new Date().getFullYear())</script> ZettaByte. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
